@@ -1,0 +1,21 @@
+# secrets
+.env
+
+# data and models are too big for git
+data/raw/*
+data/photos/
+data/pack/
+data/backup/
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/photo_labels.csv
+*.db
+models/*
+!models/.gitkeep
+
+__pycache__/
+*.pyc
+.venv/
+logs/
+.vscode/
+.idea/
