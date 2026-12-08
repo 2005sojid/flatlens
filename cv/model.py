@@ -1,0 +1,53 @@
+"""FlatNet: small ResNet-like CNN, 224x224 photo -> 4 classes. No pretrained weights."""
+import torch.nn as nn
+import torch.nn.functional as F
+
+NAMES = {0: "Not an apartment", 1: "Unfinished", 2: "Old", 3: "Fresh renovation"}
+N_CLASSES = len(NAMES)
+WIDTHS = (64, 128, 256, 384)
+
+
+def conv_bn(c_in, c_out, kernel, stride):
+    return nn.Sequential(nn.Conv2d(c_in, c_out, kernel, stride, kernel // 2, bias=False), nn.BatchNorm2d(c_out))
+
+
+class Block(nn.Module):
+    """residual block, 2 convs + skip"""
+
+    def __init__(self, c_in, c_out, stride):
+        super().__init__()
+        self.conv1 = conv_bn(c_in, c_out, 3, stride)
+        self.conv2 = conv_bn(c_out, c_out, 3, 1)
+        same = c_in == c_out and stride == 1
+        self.skip = nn.Identity() if same else conv_bn(c_in, c_out, 1, stride)
+
+    def forward(self, x):
+        y = self.conv2(F.relu(self.conv1(x)))
+        return F.relu(y + self.skip(x))
+
+
+class FlatNet(nn.Module):
+    def __init__(self, n_outputs=N_CLASSES):
+        super().__init__()
+        self.stem = nn.Sequential(conv_bn(3, 32, 3, 2), nn.ReLU(), conv_bn(32, WIDTHS[0], 3, 2), nn.ReLU())
+        blocks, c_in = [], WIDTHS[0]
+        for stage, c_out in enumerate(WIDTHS):
+            blocks += [Block(c_in, c_out, 1 if stage == 0 else 2), Block(c_out, c_out, 1)]
+            c_in = c_out
+        self.blocks = nn.Sequential(*blocks)
+        self.dropout = nn.Dropout(0.2)
+        self.classify = nn.Linear(c_in, n_outputs)
+
+    def features(self, x):
+        """384 x 7 x 7 feature map"""
+        return self.blocks(self.stem(x))
+
+    def head(self, fmap):
+        return self.classify(self.dropout(fmap.mean((2, 3))))
+
+    def forward(self, x):
+        return self.head(self.features(x))
+
+
+def normalize(x):
+    return (x.float() / 255 - 0.5) / 0.25
