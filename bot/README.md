@@ -30,8 +30,8 @@ python -m bot.main     # USER_BOT_TOKEN in .env
 Nothing is trained there, the bot only loads `models/demo`. A GPU is not needed.
 
 1. Python 3.12, then the setup from the main README (`pip install -r requirements.txt`, about 1 GB with torch).
-2. Copy the folder `models/demo` (about 75 MB, the photo model, the price models, the catalog of apartments and
-   the saved examples) into the same place: `models/demo`.
+2. Download `flatlens_demo.zip` from [Releases](https://github.com/2005sojid/flatlens/releases/latest) and unpack it
+   in the root of the project (`tar -xf flatlens_demo.zip`), it makes `models/demo`.
 3. `.env` with `USER_BOT_TOKEN`.
 4. `python -m bot.main`, wait for "Bot ... is ready" (first start about a minute).
 

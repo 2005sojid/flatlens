@@ -79,11 +79,19 @@ Run every script from the root of the project. Listings, photos and models are n
 
 ## Run the bot
 
-Needs the folder `models/demo` (made by `bot.build`, about 75 MB) and `USER_BOT_TOKEN` in `.env`.
+1. Download `flatlens_demo.zip` (59 MB: the photo model, the price models, 29 131 apartments for comparison and 8 saved
+   examples) from [Releases](https://github.com/2005sojid/flatlens/releases/latest) and unpack it in the root of the
+   project, it makes `models/demo`:
+   ```bash
+   tar -xf flatlens_demo.zip
+   ```
+2. Put a bot token from @BotFather into `USER_BOT_TOKEN` in `.env`.
+3. Start the bot:
+   ```bash
+   python -m bot.main
+   ```
 
-```bash
-python -m bot.main
-```
+`models/demo` can also be made from the start with `python -m bot.build`, see below.
 
 ## Everything from the start
 
